@@ -1,0 +1,45 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[american, siunitx]{circuitikz}
+
+\sisetup{output-decimal-marker={,}}
+
+\ctikzset{
+    resistors/scale=0.85
+}
+
+\begin{document}
+\begin{circuitikz}[font=\sffamily\small]
+
+    % =========================================================================
+    % 1. BLOCO ESQUERDO: ARDUINO UNO R3 (U1)
+    % =========================================================================
+    \draw[thick, fill=gray!5] (-5.2, -2.2) rectangle (0, 2.2);
+    \node[align=center, font=\sffamily\bfseries] at (-2.8, 0.3) {U1\\Arduino\\Uno R3};
+    \node[font=\sffamily\scriptsize, text=gray!70!black] at (-2.8, -0.7) {(ATmega328P)};
+
+    % Alimentacao de U1 (+5V e GND)
+    \draw (-2.6, 2.2) -- (-2.6, 3.0) node[vcc]{+5V};
+    \node[below, font=\ttfamily\footnotesize] at (-2.6, 2.2) {5V};
+
+    \draw (-2.6, -2.2) -- (-2.6, -3.0) node[ground]{};
+    \node[above, font=\ttfamily\footnotesize] at (-2.6, -2.2) {GND};
+
+    % Pino de entrada analogica (A0)
+    \node[left, font=\ttfamily\footnotesize] at (0, 0) {A0};
+
+    % =========================================================================
+    % 2. BLOCO DIREITO: POTENCIOMETRO DE 10 kOhm (POT1)
+    % =========================================================================
+    \draw (3.6, -2.4) node[ground]{}
+        -- (3.6, -1.6)
+        to[pR, n=POT1, l_={\shortstack[l]{POT1\\\SI{10}{\kilo\ohm}}}] (3.6, 1.6)
+        -- (3.6, 2.4) node[vcc]{+5V};
+
+    % Conexao do cursor (SIG) para A0
+    \draw[->, >=stealth, thick] (POT1.wiper) -- (0, 0)
+        node[midway, above, font=\ttfamily\scriptsize] {SIG};
+
+\end{circuitikz}
+\end{document}
