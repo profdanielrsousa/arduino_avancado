@@ -127,6 +127,7 @@ void loop() {
       Serial.println("Unipolar: meio passo e sentido anti horario");   // Informa o modo selecionado no monitor serial
       motor_passo_unipolar(100, 100, MEIO_PASSO, MOTOR_ANTI_HORARIO ); // Aciona o motor unipolar em meio passo no sentido anti-horário
     }
+    motor_passo(0);  // Evita que o motor de passo fique travado
   }
 }
 
