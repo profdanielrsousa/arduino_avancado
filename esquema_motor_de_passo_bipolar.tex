@@ -1,0 +1,116 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[american, siunitx]{circuitikz}
+
+\sisetup{output-decimal-marker={,}}
+
+\ctikzset{
+    resistors/scale=0.8,
+    diodes/scale=0.8
+}
+
+\begin{document}
+\begin{circuitikz}[font=\sffamily\small]
+
+    % =========================================================================
+    % 1. ESTAGIO SUPERIOR: ARDUINO UNO R3 (U1) + 4 LEDs INDICADORES (D1-D4)
+    % =========================================================================
+    \draw[thick, fill=gray!5] (0, -3.4) rectangle (4.0, 3.4);
+    \node[align=center, font=\sffamily\bfseries] at (2.0, 0.3) {U1\\Arduino\\Uno R3};
+    \node[font=\sffamily\scriptsize, text=gray!70!black] at (2.0, -0.7) {(ATmega328P)};
+
+    % Alimentacao de U1
+    \draw (2.0, 3.4) -- (2.0, 4.2) node[vcc]{+5V};
+    \node[below, font=\ttfamily\footnotesize] at (2.0, 3.4) {5V};
+
+    \draw (2.0, -3.4) -- (2.0, -4.2) node[ground]{};
+    \node[above, font=\ttfamily\footnotesize] at (2.0, -3.4) {GND};
+
+    % Saidas D2-D5 -> LEDs indicadores + Resistores de 220 Ohms
+    \foreach \y/\pin/\lbl/\dname/\rname in {
+        2.25/D2/IN1/D1/R1,
+        0.75/D3/IN2/D2/R2,
+        -0.75/D4/IN3/D3/R3,
+        -2.25/D5/IN4/D4/R4%
+    }{
+        \node[left, font=\ttfamily\footnotesize] at (4.0, \y) {\pin};
+        \draw (4.0, \y) -- (5.2, \y)
+            node[midway, above, font=\ttfamily\scriptsize] {\lbl}
+            to[leDo, l^=\dname] (7.6, \y)
+            to[R, l^=\rname, a_=220<\ohm>] (10.2, \y)
+            -- (11.0, \y);
+    }
+
+    % Barramento comum de GND dos LEDs (sem ponto no canto superior de 90 graus)
+    \draw (11.0, 2.25) -- (11.0, -3.4) node[ground]{};
+    \foreach \y in {0.75, -0.75, -2.25}{
+        \node[circ] at (11.0, \y) {};
+    }
+
+    % =========================================================================
+    % 2. ESTAGIO INFERIOR: FONTE EXTERNA -> DRIVER L298N (U2) -> MOTOR (M1)
+    % =========================================================================
+    \begin{scope}[yshift=-10.8cm]
+
+        % Bloco Fonte Externa (12V)
+        \draw[thick, fill=gray!5] (-3.6, 1.4) rectangle (-0.4, 3.4);
+        \node[align=center, font=\sffamily\bfseries\footnotesize] at (-2.0, 2.55) {Fonte\\Externa};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (-2.0, 1.8) {(12\,V DC)};
+
+        % Conexao +12V da Fonte Externa para o L298N
+        \draw (-0.4, 2.6) -- (1.6, 2.6) node[midway, above, font=\ttfamily\scriptsize] {+12V};
+        \node[left, font=\ttfamily\scriptsize] at (-0.4, 2.6) {+};
+
+        % GND da Fonte Externa (comum ao Arduino e L298N)
+        \draw (-2.0, 1.4) -- (-2.0, 0.6) node[ground]{};
+        \node[above, font=\ttfamily\scriptsize] at (-2.0, 1.4) {GND};
+
+        % Bloco Driver L298N (U2)
+        \draw[thick, fill=gray!5] (1.6, -3.2) rectangle (6.6, 3.2);
+        \node[align=center, font=\sffamily\bfseries] at (4.1, 0.4) {U2\\Driver\\L298N};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (4.1, -0.7) {(Ponte H Dupla)};
+
+        % Alimentacao logica (+5V) e GND comum de U2
+        \draw (4.1, 3.2) -- (4.1, 4.0) node[vcc]{+5V};
+        \node[below, font=\ttfamily\scriptsize] at (4.1, 3.2) {+5V (ENA/ENB)};
+
+        \draw (4.1, -3.2) -- (4.1, -4.0) node[ground]{};
+        \node[above, font=\ttfamily\scriptsize] at (4.1, -3.2) {GND};
+
+        % Pino +12V (VMS) em U2
+        \node[right, font=\ttfamily\scriptsize] at (1.6, 2.6) {+12V};
+
+        % Entradas de controle IN1-IN4 (vindas de D2-D5 do Arduino)
+        \foreach \y/\inpin/\ardpin in {
+            1.2/IN1/D2,
+            0.2/IN2/D3,
+            -0.8/IN3/D4,
+            -1.8/IN4/D5%
+        }{
+            \draw (1.6, \y) -- (0.4, \y) node[left, font=\ttfamily\scriptsize] {\ardpin};
+            \node[right, font=\ttfamily\scriptsize] at (1.6, \y) {\inpin};
+        }
+
+        % Saidas OUT1-OUT4 -> Bobinas A (A+, A-) e B (B+, B-) do Motor (M1)
+        \foreach \y/\outpin/\mpin/\coil in {
+            2.25/OUT1/A+/A+ (Bobina A),
+            0.75/OUT2/A-/A- (Bobina A),
+            -0.75/OUT3/B+/B+ (Bobina B),
+            -2.25/OUT4/B-/B- (Bobina B)%
+        }{
+            \node[left, font=\ttfamily\scriptsize] at (6.6, \y) {\outpin};
+            \draw[thick] (6.6, \y) -- (9.8, \y)
+                node[midway, above, font=\ttfamily\scriptsize] {\coil};
+            \node[right, font=\ttfamily\scriptsize] at (9.8, \y) {\mpin};
+        }
+
+        % Bloco Motor de Passo Bipolar NEMA 17 (M1)
+        \draw[thick, fill=gray!5] (9.8, -3.2) rectangle (14.0, 3.2);
+        \node[align=center, font=\sffamily\bfseries] at (12.2, 0.4) {M1\\Motor de\\Passo};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (12.2, -0.7) {(NEMA 17)};
+
+    \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[american, siunitx]{circuitikz}
+
+\sisetup{output-decimal-marker={,}}
+
+\ctikzset{
+    resistors/scale=0.8,
+    diodes/scale=0.8
+}
+
+\begin{document}
+\begin{circuitikz}[font=\sffamily\small]
+
+    % =========================================================================
+    % 1. ESTAGIO SUPERIOR: ARDUINO UNO R3 (U1) + 4 LEDs INDICADORES (D1-D4)
+    % =========================================================================
+    \draw[thick, fill=gray!5] (0, -3.4) rectangle (4.0, 3.4);
+    \node[align=center, font=\sffamily\bfseries] at (2.0, 0.3) {U1\\Arduino\\Uno R3};
+    \node[font=\sffamily\scriptsize, text=gray!70!black] at (2.0, -0.7) {(ATmega328P)};
+
+    % Alimentacao de U1
+    \draw (2.0, 3.4) -- (2.0, 4.2) node[vcc]{+5V};
+    \node[below, font=\ttfamily\footnotesize] at (2.0, 3.4) {5V};
+
+    \draw (2.0, -3.4) -- (2.0, -4.2) node[ground]{};
+    \node[above, font=\ttfamily\footnotesize] at (2.0, -3.4) {GND};
+
+    % Saidas D2-D5 -> LEDs indicadores + Resistores de 220 Ohms
+    \foreach \y/\pin/\lbl/\dname/\rname in {
+        2.25/D2/IN1/D1/R1,
+        0.75/D3/IN2/D2/R2,
+        -0.75/D4/IN3/D3/R3,
+        -2.25/D5/IN4/D4/R4%
+    }{
+        \node[left, font=\ttfamily\footnotesize] at (4.0, \y) {\pin};
+        \draw (4.0, \y) -- (5.2, \y)
+            node[midway, above, font=\ttfamily\scriptsize] {\lbl}
+            to[leDo, l^=\dname] (7.6, \y)
+            to[R, l^=\rname, a_=220<\ohm>] (10.2, \y)
+            -- (11.0, \y);
+    }
+
+    % Barramento comum de GND dos LEDs (sem ponto no canto superior de 90 graus)
+    \draw (11.0, 2.25) -- (11.0, -3.4) node[ground]{};
+    \foreach \y in {0.75, -0.75, -2.25}{
+        \node[circ] at (11.0, \y) {};
+    }
+
+    % =========================================================================
+    % 2. ESTAGIO INFERIOR: MODULO DRIVER ULN2003 (U2) -> MOTOR 28BYJ-48 (M1)
+    % =========================================================================
+    \begin{scope}[yshift=-10.8cm]
+
+        % Bloco Driver ULN2003 (U2)
+        \draw[thick, fill=gray!5] (0.6, -3.2) rectangle (6.0, 3.2);
+        \node[align=center, font=\sffamily\bfseries] at (3.3, 0.3) {U2\\Driver\\ULN2003};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (3.3, -0.7) {(LEDs A--D integrados)};
+
+        % Alimentacao do modulo ULN2003 (+5V e GND comum)
+        \draw (3.3, 3.2) -- (3.3, 4.0) node[vcc]{+5V};
+        \node[below, font=\ttfamily\scriptsize] at (3.3, 3.2) {5--12V};
+
+        \draw (3.3, -3.2) -- (3.3, -4.0) node[ground]{};
+        \node[above, font=\ttfamily\scriptsize] at (3.3, -3.2) {GND};
+
+        % Entradas de controle IN1-IN4 (vindas de D2-D5 do Arduino)
+        \foreach \y/\inpin/\ardpin in {
+            1.8/IN1/D2,
+            0.6/IN2/D3,
+            -0.6/IN3/D4,
+            -1.8/IN4/D5%
+        }{
+            \draw[<-, >=stealth, thick] (0.6, \y) -- (-0.6, \y)
+                node[left, font=\ttfamily\scriptsize] {\ardpin};
+            \node[right, font=\ttfamily\scriptsize] at (0.6, \y) {\inpin};
+        }
+
+        % Conector JST 5 vias (ULN2003 -> 28BYJ-48)
+        \foreach \y/\outpin/\wire/\mpin in {
+            2.4/COM/Vermelho (+5V)/COM,
+            1.2/OUT1/Azul/A,
+            0.0/OUT2/Rosa/B,
+            -1.2/OUT3/Amarelo/C,
+            -2.4/OUT4/Laranja/D%
+        }{
+            \node[left, font=\ttfamily\scriptsize] at (6.0, \y) {\outpin};
+            \draw[thick] (6.0, \y) -- (10.2, \y)
+                node[midway, above, font=\ttfamily\scriptsize] {\wire};
+            \node[right, font=\ttfamily\scriptsize] at (10.2, \y) {\mpin};
+        }
+
+        % Bloco Motor de Passo Unipolar 28BYJ-48 (M1)
+        \draw[thick, fill=gray!5] (10.2, -3.2) rectangle (15.0, 3.2);
+        \node[align=center, font=\sffamily\bfseries] at (12.9, 0.4) {M1\\Motor de\\Passo};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (12.9, -0.7) {(28BYJ-48 -- 5\,V)};
+        \node[font=\sffamily\scriptsize, text=gray!70!black] at (12.9, -1.2) {(Unipolar)};
+
+    \end{scope}
+
+\end{circuitikz}
+\end{document}
