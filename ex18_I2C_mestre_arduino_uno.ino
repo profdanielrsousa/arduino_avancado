@@ -49,8 +49,6 @@ void loop(void)
     mestre_recebe = Wire.read();      // Lê o byte recebido do escravo
   }
   
-  Wire.endTransmission();             // Finaliza a comunicação no barramento I2C
-
   Serial.println(mestre_recebe);      // Exibe o valor numérico lido do escravo no monitor serial
   
   mestre_envia++;                     // Incrementa o contador a ser enviado na próxima iteração
