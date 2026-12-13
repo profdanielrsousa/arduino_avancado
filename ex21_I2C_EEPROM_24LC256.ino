@@ -97,8 +97,6 @@ void loop(void)
     dado = Wire.read();                   // Lê o byte recuperado da memória EEPROM
   }
   
-  Wire.endTransmission();                 // Finaliza a comunicação no barramento I2C
-
   /*
    * LEITURA DE DADOS NA EEPROM (FIM)
    */
