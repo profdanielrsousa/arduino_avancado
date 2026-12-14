@@ -83,6 +83,8 @@ void loop()
   if(Ping.ping(host))                           // Envia pacotes ICMP Echo Request e verifica se houve resposta do host
   {
     lcd.setCursor(0, 3);                        // Posiciona o cursor na coluna 0, linha 3 do display LCD
+    lcd.print("                    ");          // Limpa a linha preenchendo com espaços
+    lcd.setCursor(0, 3);                        // Posiciona o cursor na coluna 0, linha 3 do display LCD
     lcd.print("Ping: ");                        // Exibe o rótulo do tempo de resposta no display LCD
     lcd.print(Ping.averageTime());              // Exibe a latência média medida em milissegundos no display LCD
     lcd.print(" ms");                           // Exibe a unidade de tempo (ms) no display LCD
